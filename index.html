@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DANZC VAI — Panel melayang untuk Android</title>
+<meta name="description" content="Satu panel kecil yang melayang di atas semua aplikasi Android. Scan teks, tanya AI, terjemahkan, hitung, tangkap layar, dan rekam. Rp5.000, bayar sekali.">
+<meta name="theme-color" content="#0b8f80">
+<meta property="og:title" content="DANZC VAI — Panel melayang untuk Android">
+<meta property="og:description" content="Scan teks, tanya AI, terjemahkan, hitung, tangkap layar, dan rekam dari satu panel kecil. Rp5.000, bayar sekali.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0b'/%3E%3Cpath d='M32 14l5.5 15.5L53 35l-15.5 5.5L32 56l-5.5-15.5L11 35l15.5-5.5z' fill='%238ee0d3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+document.documentElement.classList.add('js');
+/* cadangan: kalau main.js gagal dimuat, tampilkan semua konten */
+setTimeout(function(){var h=document.documentElement;if(!h.classList.contains('ready'))h.classList.add('no-anim','loaded')},3500);
+</script>
+</head>
+<body>
+
+<!-- Ikon (dipakai ulang lewat <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/></symbol>
+<symbol id="i-translate" viewBox="0 0 24 24"><path d="M4 6h8M8 4v2M6 6c0 4 3 7 6 8M11 6c0 3-2 6-6 8"/><path d="M13 20l4-9 4 9M14.5 17h5"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-clicker" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
+<symbol id="i-draw" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5a2 2 0 013 3L8 19z"/></symbol>
+<symbol id="i-rekam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+<symbol id="i-tangkap" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-salin" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2M14 19v1M19 14v1"/></symbol>
+<symbol id="i-kunci" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+<symbol id="i-kontrol" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 40 28"><path d="M2 20C12 24 26 18 34 6M26 6H35V15"/></symbol>
+<symbol id="i-arrow-l" viewBox="0 0 40 28"><path d="M38 20C28 24 14 18 6 6M14 6H5V15"/></symbol>
+</svg>
+
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a href="#atas" class="logo">DANZC <span>VAI</span></a>
+    <nav class="links" aria-label="Navigasi utama">
+      <a class="nl" href="#coba">Coba</a>
+      <a class="nl" href="#fitur">Fitur</a>
+      <a class="nl" href="#cara">Cara pakai</a>
+      <a class="nl" href="#faq">FAQ</a>
+      <a href="#beli" class="pill">Beli Rp5.000</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section id="atas" class="hero">
+  <div class="wrap hero-top">
+    <div class="meta reveal">
+      <span class="live"><i class="dot"></i>Asisten aktif</span><span>Android</span><span>Versi 1.30</span>
+    </div>
+    <h1 class="mega" id="mega" aria-label="DANZC VAI">DANZC <span class="teal">VAI</span></h1>
+  </div>
+  <div class="wrap hero-body">
+    <div class="hero-copy">
+      <p class="lead reveal" style="--i:1">Satu <span class="hl">panel kecil yang melayang</span> di atas semua aplikasi. Scan teks di layar, tanya AI, terjemahkan, hitung, tangkap layar, dan rekam, tanpa pindah aplikasi.</p>
+      <div class="cta reveal" style="--i:2">
+        <a class="btn btn1" href="#beli"><span>Beli, Rp5.000</span></a>
+        <a class="btn btn2" href="#coba"><span>Coba panelnya</span></a>
+      </div>
+      <div class="note reveal" style="--i:3">
+        <svg class="arrow" width="40" height="28" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <span>bayar sekali, tanpa langganan</span>
+      </div>
+    </div>
+    <div class="hero-phones" id="heroPhones">
+      <div class="pw reveal" style="--i:2" data-parallax="0.05">
+        <div class="phone p1" data-tilt="1">
+          <img src="hero-beranda.webp" width="640" height="1458" alt="Beranda DANZC VAI dengan status Asisten aktif dan pilihan gaya panel" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+      <div class="pw reveal" style="--i:3" data-parallax="-0.04">
+        <div class="phone p2" data-tilt="-1">
+          <img src="hero-jendela-ai.webp" width="640" height="1458" alt="Jendela AI melayang di atas halaman aplikasi" fetchpriority="high" decoding="async">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPEC STRIP -->
+<section class="spec" aria-label="Ringkasan">
+  <div class="wrap spec-in">
+    <div class="reveal" style="--i:0"><div class="k">Harga</div><div class="v">Rp5.000</div></div>
+    <div class="reveal" style="--i:1"><div class="k">Versi</div><div class="v">1.30</div></div>
+    <div class="reveal" style="--i:2"><div class="k">Sistem</div><div class="v">Android</div></div>
+    <div class="reveal" style="--i:3"><div class="k">Ukuran APK</div><div class="v">[UKURAN APK]</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Tanya AI</span><span>Scan teks</span><span>Translate</span><span>Kalkulator</span><span>Clicker</span><span>Draw</span><span>Rekam</span><span>Tangkap</span><span>QR</span><span>Kunci</span>
+    <span>Tanya AI</span><span>Scan teks</span><span>Translate</span><span>Kalkulator</span><span>Clicker</span><span>Draw</span><span>Rekam</span><span>Tangkap</span><span>QR</span><span>Kunci</span>
+  </div>
+</div>
+
+<!-- COBA PANEL -->
+<section id="coba" class="wrap coba">
+  <div class="coba-copy">
+    <div class="eyebrow reveal">Coba panelnya</div>
+    <h2 class="h2 reveal" style="--i:1">Ketuk <span class="hl">tombolnya.</span></h2>
+    <div class="tool-info reveal" style="--i:2" aria-live="polite">
+      <div class="tool-swap" id="toolSwap">
+        <div class="tool-title" id="toolTitle">Ask AI</div>
+        <p class="tool-desc" id="toolDesc">Buka jendela AI kecil di atas aplikasi apa pun. Tanya, baca jawabannya, lalu tutup.</p>
+      </div>
+      <div class="tool-bar" aria-hidden="true"><i id="toolBar"></i></div>
+    </div>
+    <div class="note reveal" style="--i:3">
+      <svg class="arrow" width="40" height="28" aria-hidden="true"><use href="#i-arrow-l"/></svg>
+      <span>ini panel aslinya, versi kecil</span>
+    </div>
+  </div>
+  <div class="coba-panel reveal" style="--i:1">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="panel" id="panel" role="group" aria-label="Panel contoh">
+      <div class="panel-top">
+        <svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="#c9cbe8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3L3 11L11 19"/></svg>
+        <div class="grip"></div>
+        <div class="kebab"><i></i><i></i><i></i></div>
+      </div>
+      <div class="grid" id="toolGrid">
+        <button class="tbtn is-on" data-tool="ai" aria-label="Ask AI"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-ai"/></svg></button>
+        <button class="tbtn" data-tool="scan" aria-label="Scan"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-scan"/></svg></button>
+        <button class="tbtn" data-tool="translate" aria-label="Translate"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-translate"/></svg></button>
+        <button class="tbtn" data-tool="calc" aria-label="Calculator"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-calc"/></svg></button>
+        <button class="tbtn" data-tool="clicker" aria-label="Clicker"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-clicker"/></svg></button>
+        <button class="tbtn" data-tool="draw" aria-label="Draw"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-draw"/></svg></button>
+        <button class="tbtn" data-tool="rekam" aria-label="Rekam"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-rekam"/></svg></button>
+        <button class="tbtn" data-tool="tangkap" aria-label="Tangkap"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-tangkap"/></svg></button>
+        <button class="tbtn" data-tool="salin" aria-label="Salin"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-salin"/></svg></button>
+        <button class="tbtn" data-tool="qr" aria-label="QR"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-qr"/></svg></button>
+        <button class="tbtn" data-tool="kunci" aria-label="Kunci"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-kunci"/></svg></button>
+        <button class="tbtn" data-tool="kontrol" aria-label="Kontrol"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-kontrol"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FITUR -->
+<section id="fitur" class="fitur">
+  <div class="wrap fitur-in">
+    <div class="eyebrow reveal">Fitur</div>
+    <h2 class="h2 reveal" style="--i:1">Semua alat. <span class="hl">Satu panel.</span></h2>
+    <div class="cards">
+      <article class="card reveal" style="--i:0">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-ai"/></svg></div>
+        <h3>Tanya AI</h3>
+        <p>Jendela AI kecil muncul di atas aplikasi yang sedang kamu pakai. Tanya, baca jawabannya, lalu tutup. Bisa juga kirim gambar dari clipboard.</p>
+      </article>
+      <article class="card reveal" style="--i:1">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-scan"/></svg></div>
+        <h3>Scan teks</h3>
+        <p>Baca teks dari layar dengan OCR, sekali ketuk. Ada mode offline sebagai cadangan kalau sinyal hilang, dan efek scan saat berjalan.</p>
+      </article>
+      <article class="card reveal" style="--i:2">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-translate"/></svg></div>
+        <h3>Translate</h3>
+        <p>Terjemahkan teks langsung dari panel, tanpa menyalin ke aplikasi lain.</p>
+      </article>
+      <article class="card reveal" style="--i:0">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-rekam"/></svg></div>
+        <h3>Rekam dan tangkap</h3>
+        <p>Rekam layar dengan pilihan suara mikrofon. Ambil screenshot, lalu coret atau beri catatan di editor screenshot.</p>
+      </article>
+      <article class="card reveal" style="--i:1">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-clicker"/></svg></div>
+        <h3>Clicker, Draw, QR</h3>
+        <p>Ketuk layar otomatis, gambar di atas layar, dan pindai kode QR. Semuanya dari panel yang sama.</p>
+      </article>
+      <article class="card reveal" style="--i:2">
+        <div class="ico"><svg class="ic" width="26" height="26" aria-hidden="true"><use href="#i-kontrol"/></svg></div>
+        <h3>Tampilan milikmu</h3>
+        <p>Pilih dari 25 warna dan gradasi untuk gaya panel. Mode redup jendela membuat panel tidak menutupi isi layar.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SCAN DEMO -->
+<section class="wrap scan">
+  <div class="scan-demo reveal">
+    <div class="doc" aria-hidden="true">
+      <div class="lines">
+        <i style="--w:92%"></i><i style="--w:100%"></i><i style="--w:78%"></i><i style="--w:96%"></i>
+        <i style="--w:64%"></i><i style="--w:88%"></i><i style="--w:100%"></i><i style="--w:52%"></i>
+      </div>
+      <div class="scanbar"></div>
+    </div>
+    <div class="ocr">
+      <div class="k">Teks soal</div>
+      <div class="ocr-text"><span id="ocrText">Hasil OCR muncul di sini</span><span class="caret">|</span></div>
+      <div class="chip">Salin untuk dibahas</div>
+    </div>
+  </div>
+  <div class="scan-copy">
+    <h3 class="h3 reveal">Scan teks di layar, <span class="hl">lalu bahas</span></h3>
+    <p class="reveal" style="--i:1">Scan membaca teks dari layar dengan OCR. Hasilnya masuk ke kolom Teks soal, lalu kamu salin untuk dibahas bersama AI. Bisa juga menempel teks sendiri atau memilih gambar dari galeri.</p>
+    <p class="mono reveal" style="--i:2">Scan langsung (sekali ketuk) / Scan offline (online, cadangan offline) / Efek scan</p>
+    <div class="note reveal" style="--i:3">
+      <svg class="arrow" width="40" height="28" aria-hidden="true"><use href="#i-arrow"/></svg>
+      <span>sekali ketuk, teks langsung terbaca</span>
+    </div>
+  </div>
+</section>
+
+<!-- GALERI -->
+<section class="wrap gallery" aria-label="Tangkapan layar">
+  <figure class="reveal" style="--i:0" data-parallax="0.03">
+    <div class="shot"><img src="menu-panel.webp" width="640" height="1458" loading="lazy" decoding="async" alt="Menu panel dengan Tanya AI, Mode redup, Scan langsung, Scan offline, Efek scan, dan Editor screenshot"></div>
+    <figcaption>Menu panel</figcaption>
+  </figure>
+  <figure class="reveal low" style="--i:1" data-parallax="-0.03">
+    <div class="shot"><img src="alat-panel.webp" width="640" height="1458" loading="lazy" decoding="async" alt="Halaman panel dengan Clicker, Gallery, Draw, App, Rekam, dan Tangkap"></div>
+    <figcaption>Alat di panel</figcaption>
+  </figure>
+  <figure class="reveal" style="--i:2" data-parallax="0.03">
+    <div class="shot"><img src="panel-di-atas-aplikasi.webp" width="640" height="1458" loading="lazy" decoding="async" alt="Panel melayang terbuka di atas halaman aplikasi"></div>
+    <figcaption>Panel di atas aplikasi</figcaption>
+  </figure>
+</section>
+
+<!-- CARA PAKAI -->
+<section id="cara" class="cara">
+  <div class="wrap cara-in">
+    <div class="eyebrow mint reveal">Cara pakai</div>
+    <h2 class="h2 reveal" style="--i:1">Tiga izin. <span class="mint">Lalu jalan.</span></h2>
+    <div class="steps">
+      <div class="step reveal" style="--i:0">
+        <div class="num">1</div>
+        <h3>Tampil di atas aplikasi lain</h3>
+        <p>Buka Pengaturan di dalam aplikasi dan izinkan agar panel bisa melayang.</p>
+      </div>
+      <div class="step reveal" style="--i:1">
+        <div class="num">2</div>
+        <h3>Aktifkan Aksesibilitas</h3>
+        <p>Dipakai untuk screenshot dan Auto Clicker. Aktifkan DANZC VAI di menu Aksesibilitas Android.</p>
+      </div>
+      <div class="step last reveal" style="--i:2">
+        <div class="num">3</div>
+        <h3>Tekan Aktifkan</h3>
+        <p>Status berubah menjadi Aktif dan panel melayang siap dipakai. Tekan Matikan kalau selesai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BELI -->
+<section id="beli" class="beli">
+  <div class="wrap beli-in">
+    <div class="eyebrow reveal">Beli</div>
+    <div class="beli-grid">
+      <div class="beli-left reveal" style="--i:1">
+        <div class="price">Rp5.000</div>
+        <p>Sekali bayar untuk DANZC VAI versi 1.30 dengan semua fitur di atas. Kirim bukti pembayaran ke admin, lalu terima file APK.</p>
+        <a class="btn btn1" href="#beli" data-admin data-pay><span>Bayar sekarang</span></a>
+      </div>
+      <div class="beli-right">
+        <div class="card reveal" style="--i:1"><div class="k">1. Bayar</div><div class="t">[METODE PEMBAYARAN: QRIS / DANA / BANK], atas nama [NAMA PENERIMA]</div></div>
+        <div class="card reveal" style="--i:2"><div class="k">2. Kirim bukti ke admin</div><div class="t">[KONTAK ADMIN: WhatsApp / Telegram]</div></div>
+        <div class="card reveal" style="--i:3"><div class="k">3. Terima APK</div><div class="t">Admin mengirim tautan unduh setelah pembayaran dicek.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq">
+  <div class="faq-in">
+    <div class="eyebrow reveal">FAQ</div>
+    <h2 class="h2 reveal" style="--i:1"><span class="hl">Ditanyakan.</span></h2>
+    <div class="faq-list reveal" style="--i:2" id="faqList">
+      <div class="faq-item is-open">
+        <h3><button class="faqb" aria-expanded="true" aria-controls="a1" id="q1"><span>Apakah DANZC VAI gratis?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a1" role="region" aria-labelledby="q1"><div><p>Tidak. Aplikasi ini dijual Rp5.000, sekali bayar, tanpa langganan.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faqb" aria-expanded="false" aria-controls="a2" id="q2"><span>Untuk perangkat apa?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a2" role="region" aria-labelledby="q2"><div><p>Android. Versi Android minimum: [VERSI ANDROID MINIMUM].</p></div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faqb" aria-expanded="false" aria-controls="a3" id="q3"><span>Kenapa perlu izin Aksesibilitas?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a3" role="region" aria-labelledby="q3"><div><p>Dipakai untuk screenshot dan Auto Clicker. Tanpa izin itu, dua fitur tersebut tidak jalan. Kamu bisa mencabutnya kapan saja di pengaturan sistem.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faqb" aria-expanded="false" aria-controls="a4" id="q4"><span>Apakah perlu internet?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a4" role="region" aria-labelledby="q4"><div><p>Tanya AI memerlukan internet. Scan teks punya mode offline sebagai cadangan.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faqb" aria-expanded="false" aria-controls="a5" id="q5"><span>Perlu memasukkan API key?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a5" role="region" aria-labelledby="q5"><div><p>Tidak perlu memasukkan API key rahasia ke aplikasi. Salin teks hasil scan ke AI pilihanmu, atau pakai Ask AI di panel.</p></div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faqb" aria-expanded="false" aria-controls="a6" id="q6"><span>Kalau ada masalah?</span><i class="plus" aria-hidden="true"></i></button></h3>
+        <div class="faq-body" id="a6" role="region" aria-labelledby="q6"><div><p>Kirim pesan ke admin lewat Instagram atau TikTok di bawah. Sertakan isi Catatan diagnosis dari aplikasi agar cepat dicek.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="mega foot-mega">DANZC <span class="mint">VAI</span></div>
+    <div class="foot-row">
+      <span class="foot-links"><a href="https://www.tiktok.com/@ramzz144hz" target="_blank" rel="noopener">TikTok @ramzz144hz</a><a href="https://www.instagram.com/danzzcenzz50" target="_blank" rel="noopener">Instagram @danzzcenzz50</a></span>
+      <span class="dim">© 2026 DANZC VAI</span>
+    </div>
+    <div class="legal">Tidak berafiliasi dengan Google atau platform lain yang disebut di halaman ini.</div>
+  </div>
+</footer>
+
+<!-- JENDELA PEMBAYARAN (aktif bila CONFIG.apiBase diisi di main.js) -->
+<div class="modal" id="checkout" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="coTitle" tabindex="-1">
+    <button class="modal-x" data-close aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+
+    <div class="co-step" data-step="start">
+      <div class="eyebrow">Pembayaran</div>
+      <h2 class="co-h" id="coTitle">DANZC VAI <span class="teal">Rp5.000</span></h2>
+      <p class="co-p">Bayar lewat QRIS dengan e-wallet atau m-banking apa pun. Setelah lunas, tombol unduh APK muncul otomatis di sini.</p>
+      <label class="co-label" for="coContact">Kontak untuk bantuan <span>(opsional)</span></label>
+      <input class="co-input" id="coContact" type="text" inputmode="text" autocomplete="off" maxlength="60" placeholder="WhatsApp atau @username Telegram">
+      <button class="btn btn1 co-btn" id="coGo" type="button"><span>Buat kode QRIS</span></button>
+      <p class="co-err" id="coErr" role="alert" hidden></p>
+    </div>
+
+    <div class="co-step" data-step="pay">
+      <div class="eyebrow">Scan untuk membayar</div>
+      <div class="co-qr" id="coQr" aria-live="polite"></div>
+      <div class="co-total"><span>Total bayar</span><b id="coTotal">Rp0</b></div>
+      <p class="co-fee" id="coFee" hidden></p>
+      <div class="co-status"><i class="spin" aria-hidden="true"></i><span id="coStatus">Menunggu pembayaran</span><b id="coTimer">15:00</b></div>
+      <p class="co-p small">Buka e-wallet atau m-banking, pilih <b>Scan QR</b>, lalu arahkan ke kode di atas. Jangan tutup halaman ini. Status berubah sendiri.</p>
+      <p class="co-id" id="coId"></p>
+    </div>
+
+    <div class="co-step" data-step="done">
+      <div class="co-check" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 class="co-h">Pembayaran <span class="teal">berhasil</span></h2>
+      <p class="co-p">Terima kasih. Unduh APK DANZC VAI di bawah ini. Simpan kode pesanan kalau butuh bantuan.</p>
+      <a class="btn btn1 co-btn" id="coDl" href="#"><span>Unduh APK</span></a>
+      <p class="co-id" id="coId2"></p>
+    </div>
+
+    <div class="co-step" data-step="fail">
+      <h2 class="co-h" id="coFailT">Waktu habis</h2>
+      <p class="co-p" id="coFailP">Kode QRIS sudah kedaluwarsa. Buat kode baru untuk melanjutkan.</p>
+      <button class="btn btn1 co-btn" id="coRetry" type="button"><span>Buat kode baru</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="qr.js" defer></script>
+<script src="main.js" defer></script>
+</body>
+</html>
