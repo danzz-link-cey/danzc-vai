@@ -313,6 +313,14 @@ body.lock{overflow:hidden}
   .pw:first-child{margin-right:-16px}
   .faqb{font-size:17px;padding:22px 0}
   .note{font-size:24px}
+
+  /* kartu fitur lebih kompak di mobile */
+  .cards{gap:12px}
+  .cards .card{flex:1 1 calc(50% - 6px);min-width:0;padding:18px 16px;gap:10px}
+  .card h3{font-size:16px}
+  .card p{font-size:13px}
+  .ico{width:40px;height:40px;border-radius:12px}
+  .ico svg{width:20px;height:20px}
 }
 
 /* ---------- gerak dikurangi ---------- */
